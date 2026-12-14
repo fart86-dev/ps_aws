@@ -426,7 +426,7 @@ aws kms cancel-key-deletion --key-id ad2436d2-...
 
 **상태:** 🟢 진행 준비 완료 (사용자 트리거 대기, 낮은 리스크)
 
-**대상:** `~/iac/iac_ddb_runn/src/graphql/schema.graphql`의 `updateRunn` mutation 입력 타입 `RunnUpdateInput`.
+**대상:** `~/dev/iac/iac_ddb_runn/src/graphql/schema.graphql`의 `updateRunn` mutation 입력 타입 `RunnUpdateInput`.
 
 **왜:** [[aws-ops/2026-07-19-location-data-write-path-audit]]에서 OPA 8번(접근사실 자동기록) 소명 준비 중 발견. `production_dr_runn`의 `updateRunn` mutation이 `latitude`/`longitude`/`accuracy` 필드를 입력받도록 정의돼 있고 리졸버도 이를 막지 않아 **API를 직접 호출하면 위치정보 수정이 기술적으로 가능**함. 실사용 코드(3개 admin 리포 전수 확인)는 전부 조회 전용이거나 `endedAt`/`endedBy`만 바꾸는 "강제종료" 뿐이라 이 필드는 현재 어디서도 채워서 호출되지 않는 죽은 경로.
 
@@ -440,7 +440,7 @@ aws kms cancel-key-deletion --key-id ad2436d2-...
 
 **상태:** 🟡 사용자 결정 대기 (코드 수정 완료, 미배포)
 
-**대상:** `production_dr_runn`, `production_dr_runn_hist` DynamoDB 테이블. 소스: `~/iac/iac_ddb_runn/src/resolvers/{runn,runnHist}/insert.ts`.
+**대상:** `production_dr_runn`, `production_dr_runn_hist` DynamoDB 테이블. 소스: `~/dev/iac/iac_ddb_runn/src/resolvers/{runn,runnHist}/insert.ts`.
 
 **왜:** [[aws-ops/2026-07-20-ttl-under-retention-finding-and-fix]] — OPA examiner가 "이용·제공사실 확인자료"로 요구하는 게 바로 이 테이블이고, 법정 성격상 최소 6개월 이상 보관돼야 하는 것으로 보이는데 현재 TTL 7일로는 그 요건을 못 채움. 1차 제출(2026-04) 때는 6개월치 데이터가 있었으나 지금은 없음 — 진행 중인 under-retention 이슈.
 

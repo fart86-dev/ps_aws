@@ -289,7 +289,7 @@ API 전체가 단일 `API_KEY`(`appsync-api.ts` 66-73행)라 필드별 권한 �
 
 ## [AWS] DynamoDB 위치정보 테이블에 필드 레벨 암호화 없음  #gotcha
 
-`production_dr_runn`, `production_dr_runn_hist` (기사 GPS 위경도)는 `SSEDescription: null` — AWS 소유 키 기본 암호화만 걸려있고, 필드 레벨 암호화는 없음. `scan`/콘솔로 조회하면 lat/lng가 그대로 평문 숫자로 보임. IaC(`~/iac/iac_ddb_runn/lib/constructs/dynamodb-tables.ts`)에도 `encryption` 옵션 자체가 없어 설계 단계부터 고려되지 않았음.
+`production_dr_runn`, `production_dr_runn_hist` (기사 GPS 위경도)는 `SSEDescription: null` — AWS 소유 키 기본 암호화만 걸려있고, 필드 레벨 암호화는 없음. `scan`/콘솔로 조회하면 lat/lng가 그대로 평문 숫자로 보임. IaC(`~/dev/iac/iac_ddb_runn/lib/constructs/dynamodb-tables.ts`)에도 `encryption` 옵션 자체가 없어 설계 단계부터 고려되지 않았음.
 
 **연쇄 위험**: 두 테이블 모두 PITR 활성 상태로 매일 새벽 Export to S3 → Glue(stlog5)/Athena 분석 파이프라인이 소비 중. SSE를 AWS 소유 키에서 KMS 관리형/고객관리형 키로 바꾸면, export를 수행하는 IAM role과 DynamoDB Streams 소비자(AppSync/Lambda 추정)에 `kms:Decrypt` 권한이 있는지 먼저 확인해야 함 — 없으면 테이블 자체는 멀쩡한데 야간 export가 조용히 실패할 수 있음.
 
